@@ -101,7 +101,7 @@ class _CallLogScreenState extends State<CallLogScreen> {
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         itemCount: _logs.length,
-        separatorBuilder: (_, _) =>
+       separatorBuilder: (context, index) =>
             const Divider(height: 1, color: Colors.white10),
         itemBuilder: (context, index) {
           final entry = _logs[index];
