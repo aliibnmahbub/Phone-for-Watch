@@ -252,7 +252,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                       child: ListView.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         itemCount: filtered.length,
-                        separatorBuilder: (_, _) =>
+                        separatorBuilder: (context, index) =>
                             const Divider(height: 1, color: Colors.white10),
                         itemBuilder: (context, index) {
                           final contact = filtered[index];
