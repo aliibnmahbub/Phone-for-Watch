@@ -1,0 +1,23 @@
+name: watch_phone_app
+description: Lightweight Phone and Contacts app for small smartwatch screens.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_contacts: ^2.0.0
+  call_log: ^6.0.1
+  permission_handler: ^12.0.0
+  android_intent_plus: ^6.0.0
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
