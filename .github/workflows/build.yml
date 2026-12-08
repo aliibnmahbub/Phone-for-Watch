@@ -1,0 +1,91 @@
+name: Build Watch Phone APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: watch_phone_app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Generate Android scaffold
+        run: flutter create --platforms=android --org com.watch .
+
+      - name: Apply custom AndroidManifest and Gradle desugaring
+        run: |
+          cp config/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          python3 - << 'EOF'
+          import os
+
+          kts_path = "android/app/build.gradle.kts"
+          groovy_path = "android/app/build.gradle"
+
+          if os.path.exists(kts_path):
+              with open(kts_path, "r") as f:
+                  text = f.read()
+              if "isCoreLibraryDesugaringEnabled" not in text:
+                  text = text.replace(
+                      "compileOptions {",
+                      "compileOptions {\n        isCoreLibraryDesugaringEnabled = true",
+                      1
+                  )
+              if "multiDexEnabled" not in text:
+                  text = text.replace(
+                      "defaultConfig {",
+                      "defaultConfig {\n        multiDexEnabled = true",
+                      1
+                  )
+              if "desugar_jdk_libs" not in text:
+                  text += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+              with open(kts_path, "w") as f:
+                  f.write(text)
+          elif os.path.exists(groovy_path):
+              with open(groovy_path, "r") as f:
+                  text = f.read()
+              if "coreLibraryDesugaringEnabled" not in text:
+                  text = text.replace(
+                      "compileOptions {",
+                      "compileOptions {\n        coreLibraryDesugaringEnabled true",
+                      1
+                  )
+              if "multiDexEnabled" not in text:
+                  text = text.replace(
+                      "defaultConfig {",
+                      "defaultConfig {\n        multiDexEnabled true",
+                      1
+                  )
+              if "desugar_jdk_libs" not in text:
+                  text += '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n'
+              with open(groovy_path, "w") as f:
+                  f.write(text)
+          EOF
+
+      - name: Install dependencies and build APK
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WatchPhone-APK
+          path: watch_phone_app/build/app/outputs/flutter-apk/app-release.apk
